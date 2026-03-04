@@ -319,86 +319,86 @@ class ProductionAPIService {
     });
   }
 
-  // Global Student Sheets operations
+  // Global Student Sheets operations (use backend /global-sheets routes)
   async getGlobalStudents(filters?: any): Promise<APIResponse> {
     const params = filters ? `?${new URLSearchParams(filters).toString()}` : '';
-    return this.request(`/global-student-sheets${params}`, {
+    return this.request(`/global-sheets/students${params}`, {
       method: 'GET',
       cache: true
     });
   }
 
   async addStudent(studentData: any): Promise<APIResponse> {
-    return this.request('/global-student-sheets', {
+    return this.request('/global-sheets/students', {
       method: 'POST',
       body: JSON.stringify(studentData)
     });
   }
 
   async updateStudent(studentId: number, updateData: any): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}`, {
+    return this.request(`/global-sheets/students/${studentId}`, {
       method: 'PUT',
       body: JSON.stringify(updateData)
     });
   }
 
   async deleteStudent(studentId: number): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}`, {
+    return this.request(`/global-sheets/students/${studentId}`, {
       method: 'DELETE'
     });
   }
 
   async linkParent(studentId: number, parentData: any): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}/link-parent`, {
+    return this.request(`/global-sheets/students/${studentId}/link-parent`, {
       method: 'POST',
       body: JSON.stringify(parentData)
     });
   }
 
   async removeConductBulk(studentIds: number[], conductData: any): Promise<APIResponse> {
-    return this.request('/global-student-sheets/bulk-remove-conduct', {
+    return this.request('/global-sheets/bulk-remove-conduct', {
       method: 'POST',
       body: JSON.stringify({ studentIds, ...conductData })
     });
   }
 
   async removeConduct(studentId: number, conductData: any): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}/remove-conduct`, {
+    return this.request(`/global-sheets/students/${studentId}/remove-conduct`, {
       method: 'POST',
       body: JSON.stringify(conductData)
     });
   }
 
   async grantLeaveBulk(studentIds: number[], leaveData: any): Promise<APIResponse> {
-    return this.request('/global-student-sheets/bulk-grant-leave', {
+    return this.request('/global-sheets/bulk-grant-leave', {
       method: 'POST',
       body: JSON.stringify({ studentIds, ...leaveData })
     });
   }
 
   async grantLeave(studentId: number, leaveData: any): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}/grant-leave`, {
+    return this.request(`/global-sheets/students/${studentId}/grant-leave`, {
       method: 'POST',
       body: JSON.stringify(leaveData)
     });
   }
 
   async sendSMSToParents(studentIds: number[], messageData: any): Promise<APIResponse> {
-    return this.request('/global-student-sheets/send-sms-parents', {
+    return this.request('/global-sheets/send-sms-parents', {
       method: 'POST',
       body: JSON.stringify({ studentIds, ...messageData })
     });
   }
 
   async getStudentDetails(studentId: number): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}/details`, {
+    return this.request(`/global-sheets/students/${studentId}`, {
       method: 'GET',
       cache: true
     });
   }
 
   async getParentContacts(studentId: number): Promise<APIResponse> {
-    return this.request(`/global-student-sheets/${studentId}/parent-contacts`, {
+    return this.request(`/global-sheets/students/${studentId}/parent-contacts`, {
       method: 'GET',
       cache: true
     });
@@ -406,7 +406,7 @@ class ProductionAPIService {
 
   async exportStudents(filters?: any): Promise<APIResponse> {
     const params = filters ? `?${new URLSearchParams(filters).toString()}` : '';
-    return this.request(`/global-student-sheets/export${params}`, {
+    return this.request(`/global-sheets/export${params}`, {
       method: 'GET'
     });
   }

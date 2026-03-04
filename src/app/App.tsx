@@ -63,6 +63,7 @@ import DODReportsPage from '@/app/pages/dod/DODReportsPage';
 import DODPunishmentsPage from '@/app/pages/dod/DODPunishmentsPage';
 import DODParentNotificationsPage from '@/app/pages/dod/DODParentNotificationsPage';
 import DODStudentSheetsPage from '@/app/pages/dod/DODStudentSheetsPage';
+import DODExternalSheets from '@/app/pages/dod/DODExternalSheets';
 import DODParentManagementPage from '@/app/pages/dod/DODParentManagementPage';
 import DODLeaveManagementPage from '@/app/pages/dod/DODLeaveManagementPage';
 import UniversalProfilePage from '@/app/pages/common/UniversalProfilePage';
@@ -110,6 +111,7 @@ import ParentChildDetailView from '@/app/pages/parent/ParentChildDetailView';
 import ParentWaitingListDashboard from './pages/dashboards/ParentWaitingListDashboard';
 import StaffManagementPage from '@/app/pages/StaffManagementPage';
 import DODManualParentLinking from '@/app/pages/dod/DODManualParentLinking';
+import ParentLinkingApplicationForm from '@/app/pages/parent/ParentLinkingApplicationForm';
 import RealPaymentManagement from '@/components/RealPaymentManagement';
 // @ts-ignore
 import StockManagement from '@/components/StockManagement';
@@ -292,6 +294,7 @@ const AppContent: React.FC = () => {
         if (currentPage === 'dod-punishments') return <DODPunishmentsPage onNavigate={handleNavigate} />;
         if (currentPage === 'dod-parent-notifications') return <DODParentNotificationsPage onNavigate={handleNavigate} />;
         if (currentPage === 'dod-student-sheets') return <DODStudentSheetsPage onNavigate={handleNavigate} />;
+        if (currentPage === 'dod-external-sheets') return <DODExternalSheets />;
         if (currentPage === 'dod-management') return <DODManagement onNavigate={handleNavigate} onLogout={logout} />;
         if (currentPage === 'dod-notifications') return <DODDashboard onNavigate={handleNavigate} onLogout={logout} />;
         if (currentPage === 'student-sheets') return <GlobalStudentSheets userRole={user.role} />;
@@ -445,6 +448,8 @@ const AppContent: React.FC = () => {
         return <AdvancedSupportPage />;
       case 'contact-staff':
         return <ContactStaff />;
+      case 'parent-apply-linking':
+        return <ParentLinkingApplicationForm />;
       case 'developers':
         return <DeveloperTeamPage onNavigate={handleNavigate} />;
       case 'leadership':

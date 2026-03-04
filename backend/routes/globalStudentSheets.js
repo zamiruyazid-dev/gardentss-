@@ -22,7 +22,7 @@ const pool = mysql.createPool(dbConfig);
 const broadcastUpdate = (type, data) => {
   if (global.wss) {
     const message = JSON.stringify({
-      channel: 'global-student-sheets',
+      channel: 'global-sheets',
       type,
       data,
       timestamp: new Date().toISOString()

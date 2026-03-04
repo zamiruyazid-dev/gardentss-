@@ -350,6 +350,7 @@ const routes = {
   dosUltra: loadRoute('./routes/dos-ultra', 'DOS Ultra'),
   dodUltra: loadRoute('./routes/dod-ultra', 'DOD Ultra'),
   dodUltraAdvanced: loadRoute('./routes/dod-ultra-advanced', 'DOD Ultra Advanced'),
+  dodComprehensiveAPI: loadRoute('./routes/dod-comprehensive-api', 'DOD Comprehensive API'),
 
   // ULTRA-ADVANCED ROUTES (Feature-Complete, Modern, Production-Ready)
   dosUltraAdvanced: loadRoute('./routes/dos-ultra-advanced', 'DOS Ultra Advanced'),
@@ -447,6 +448,9 @@ app.use('/api/parent-child-linking', require('./routes/parent-child-linking')); 
 
 // Parent-Child Linking Advanced (Global Sheets Integration with DOD Approval)
 app.use('/api/parent-child-linking-advanced', require('./routes/parent-child-linking-advanced')); mountedRoutes++;
+
+// Parent Linking Applications (Form Submission & DOD Approval Workflow)
+app.use('/api/parent-linking-applications', require('./routes/parentLinkingApplications')); mountedRoutes++;
 
 // Parent Monitoring API
 if (routes.parentMonitoring) { app.use('/api/parent-monitoring', routes.parentMonitoring); mountedRoutes++; }
@@ -680,6 +684,7 @@ if (routes.dodAdvanced) { app.use('/api/dod-advanced', routes.dodAdvanced); moun
 if (routes.dodComplete) { app.use('/api/dod-complete', routes.dodComplete); mountedRoutes++; }
 if (routes.dodProfile) { app.use('/api/dod-profile', routes.dodProfile); mountedRoutes++; }
 if (routes.dodActions) { app.use('/api/dod-actions', routes.dodActions); mountedRoutes++; }
+if (routes.dodComprehensiveAPI) { app.use('/api/dod-real', routes.dodComprehensiveAPI); mountedRoutes++; }
 
 // Prefer the global-student-sheet powered DOD
 if (routes.dodUltraAdvanced) {

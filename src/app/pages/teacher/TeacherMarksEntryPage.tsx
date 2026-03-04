@@ -108,10 +108,10 @@ const TeacherMarksEntryPage: React.FC = () => {
     };
 
     const fetchColumns = async () => {
-        try {
-            const response = await apiService.request(`global-student-sheets/columns?trade=${tradeCode}&level=${level}&year=${academicYear}&term=${term}`);
-            setColumns(response.columns || []);
-        } catch (err) {
+            try {
+                const response = await apiService.request(`global-sheets/columns?trade=${tradeCode}&level=${level}&year=${academicYear}&term=${term}`);
+                setColumns(response.columns || []);
+            } catch (err) {
             console.error('Failed to load columns');
         }
     };
@@ -119,7 +119,7 @@ const TeacherMarksEntryPage: React.FC = () => {
     const fetchMarks = async () => {
         setLoading(true);
         try {
-            const response = await apiService.request(`global-student-sheets/marks?trade=${tradeCode}&level=${level}&year=${academicYear}&term=${term}`);
+            const response = await apiService.request(`global-sheets/marks?trade=${tradeCode}&level=${level}&year=${academicYear}&term=${term}`);
 
             const marksData: { [key: string]: number } = {};
             response.marks?.forEach((mark: Mark) => {
@@ -163,7 +163,7 @@ const TeacherMarksEntryPage: React.FC = () => {
                 };
             });
 
-            await apiService.request('global-student-sheets/save-marks', {
+            await apiService.request('global-sheets/save-marks', {
                 method: 'POST',
                 body: JSON.stringify({ marks: marksArray })
             });
@@ -180,7 +180,7 @@ const TeacherMarksEntryPage: React.FC = () => {
         try {
             const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-            await apiService.request('global-student-sheets/add-column', {
+            await apiService.request('global-sheets/add-column', {
                 method: 'POST',
                 body: JSON.stringify({
                     ...newColumn,

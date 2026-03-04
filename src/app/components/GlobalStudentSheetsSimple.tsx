@@ -30,7 +30,7 @@ const GlobalStudentSheetsSimple: React.FC = () => {
       const suffix = activeLevel.level_suffix || '';
       const [studentsRes, columnsRes] = await Promise.all([
         apiService.request(`/student-management/sheets/${activeTrade}/${levelNum}?level_suffix=${suffix}`),
-        apiService.request(`/global-student-sheets/columns?trade=${activeTrade}&level=${levelNum}`)
+        apiService.request(`/global-sheets/columns?trade=${activeTrade}&level=${levelNum}`)
       ]);
       if (studentsRes.success) setStudents(studentsRes.students || []);
       if (columnsRes.success) setMarkColumns(columnsRes.columns || []);
@@ -56,7 +56,7 @@ const GlobalStudentSheetsSimple: React.FC = () => {
   const handleSaveCell = async (studentId: number, colId: string, value: string) => {
     try {
       if (colId === 'first_name' || colId === 'last_name' || colId === 'student_code') {
-        const res = await apiService.request('/global-student-sheets/update-student', {
+        const res = await apiService.request('/global-sheets/update-student', {
           method: 'PUT',
           body: JSON.stringify({ student_id: studentId, [colId]: value })
         });
@@ -65,7 +65,7 @@ const GlobalStudentSheetsSimple: React.FC = () => {
           toast.success('Saved');
         }
       } else {
-        const res = await apiService.request('/global-student-sheets/save-marks', {
+        const res = await apiService.request('/global-sheets/save-marks', {
           method: 'POST',
           body: JSON.stringify({
             marks: [{

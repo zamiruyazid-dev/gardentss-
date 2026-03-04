@@ -143,7 +143,7 @@ const GlobalStudentSheets: React.FC<GlobalStudentSheetsProps> = ({ userRole }) =
   useEffect(() => {
     if (!realTimeUpdates) return;
 
-    const unsubscribe = productionAPIService.subscribeToUpdates('global-student-sheets', (data) => {
+    const unsubscribe = productionAPIService.subscribeToUpdates('global-sheets', (data) => {
       console.log('Real-time update received:', data);
       
       switch (data.type) {
@@ -292,7 +292,13 @@ const GlobalStudentSheets: React.FC<GlobalStudentSheetsProps> = ({ userRole }) =
       ]);
 
       if (studentsRes.success) {
-        const enrichedStudents = studentsRes.data.map((student: any) => ({
+        const dataArray = Array.isArray(studentsRes.data) ? studentsRes.data : [];
+
+        if (!Array.isArray(studentsRes.data)) {
+          console.warn('Expected studentsRes.data to be an array but got:', studentsRes.data);
+        }
+
+        const enrichedStudents = dataArray.map((student: any) => ({
           ...student,
           _metadata: {
             lastModified: student.updated_at,
@@ -301,9 +307,9 @@ const GlobalStudentSheets: React.FC<GlobalStudentSheetsProps> = ({ userRole }) =
             conflicts: student.conflicts || []
           }
         }));
-        
+
         setStudents(enrichedStudents);
-        
+
         // Update analytics
         if ((studentsRes as any).analytics) {
           setAnalytics(prev => ({ ...prev, ...(studentsRes as any).analytics }));

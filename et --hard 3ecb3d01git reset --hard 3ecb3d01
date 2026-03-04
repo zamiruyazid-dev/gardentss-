@@ -1,0 +1,86 @@
+[33mc07c8c8b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{0}: reset: moving to origin/main
+[33mc07c8c8b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{1}: reset: moving to HEAD~2
+[33m7dfc8b31[m HEAD@{2}: reset: moving to HEAD~2
+[33m3ecb3d01[m HEAD@{3}: reset: moving to HEAD~3
+[33ma994c06b[m HEAD@{4}: reset: moving to HEAD~2
+[33m2d338290[m HEAD@{5}: reset: moving to HEAD~3
+[33m7acdea34[m HEAD@{6}: reset: moving to HEAD~6
+[33m8c722490[m HEAD@{7}: commit: Add powerful advanced APIs with real database functionality
+[33m4a1525cb[m HEAD@{8}: commit: Add missing route files to fix warnings
+[33ma2132d2a[m HEAD@{9}: commit: Fix: Use gardentvetschool.onrender.com for frontend and import full database
+[33m588779ac[m HEAD@{10}: commit: Fix: Create separate URLs for frontend and backend services
+[33mdfcbf35c[m HEAD@{11}: commit: Fix: Add root route to backend and configure frontend API URLs
+[33m15162d45[m HEAD@{12}: commit: dddddd
+[33m7acdea34[m HEAD@{13}: commit: dddd
+[33m727ff37d[m HEAD@{14}: commit: ddddd
+[33mbccb1bd9[m HEAD@{15}: commit: Deploy to Render - Sat 02/21/2026 16:10:21.20
+[33m2d338290[m HEAD@{16}: commit: dddd
+[33mfff88fe7[m HEAD@{17}: commit: dddd
+[33ma994c06b[m HEAD@{18}: commit: ddddd
+[33m373f6b6c[m HEAD@{19}: commit: ddddd
+[33m86e696e9[m HEAD@{20}: commit: ffffff
+[33m3ecb3d01[m HEAD@{21}: commit: sssss
+[33m248c944f[m HEAD@{22}: commit: ddddddddddd
+[33m7dfc8b31[m HEAD@{23}: commit: ddddd
+[33m9ec46b5c[m HEAD@{24}: commit: new features
+[33mc07c8c8b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{25}: commit: ffff
+[33ma84ec0a8[m HEAD@{26}: commit: ddddddd
+[33mfba8a305[m HEAD@{27}: commit: hhhhhhhhhhh
+[33md12bdde4[m HEAD@{28}: commit: ddd
+[33ma7fa2c72[m HEAD@{29}: commit: new features
+[33m002faded[m HEAD@{30}: commit: dddddd
+[33mfd3c100e[m HEAD@{31}: commit: ddddddd
+[33m032d0af9[m HEAD@{32}: commit: mmmmmm
+[33mdcf68efa[m HEAD@{33}: commit: dd
+[33m0176db8d[m HEAD@{34}: commit: dddd
+[33mb850f0df[m HEAD@{35}: commit: dd
+[33mb3a26e36[m HEAD@{36}: commit: dddd
+[33m3750c22c[m HEAD@{37}: commit: dd
+[33m3235f0ae[m HEAD@{38}: commit: sdfghjklsdfghjk
+[33m3454063c[m HEAD@{39}: commit: wrt
+[33m15d03041[m HEAD@{40}: commit: news
+[33me52e36d6[m HEAD@{41}: commit: new features
+[33mf6a7b02f[m HEAD@{42}: commit: asdfghjklftgyuio
+[33mb45df5f2[m HEAD@{43}: commit: advanced features
+[33mfcf6bd01[m HEAD@{44}: commit: sdfghjkl
+[33mceb4bd87[m HEAD@{45}: commit: ddd
+[33m84262917[m HEAD@{46}: commit: asd
+[33m1fb2cedb[m HEAD@{47}: commit: gg
+[33m46007a82[m HEAD@{48}: commit: sdfghjk
+[33m40ddfdcf[m HEAD@{49}: commit: dfgujikolp[
+[33m18fceeae[m HEAD@{50}: commit: added new features
+[33m7af63330[m HEAD@{51}: commit: new features
+[33m79d074aa[m HEAD@{52}: commit: added new features
+[33m4644b7e4[m HEAD@{53}: commit: reponse added the beew features all fukll fucntiional and rich in featurs
+[33m38d81c9e[m HEAD@{54}: commit: last as project reach 70%
+[33m60316da7[m HEAD@{55}: commit: added new features
+[33m28c3cc19[m HEAD@{56}: commit: added new features
+[33m1966c4fc[m HEAD@{57}: commit: reposed added new features
+[33mcb4d287b[m HEAD@{58}: commit: added more features
+[33m090d53e3[m HEAD@{59}: commit: fixed leaders lore
+[33m6a657454[m HEAD@{60}: commit: reponse fixed all errors and added all endpoints
+[33mea1dea20[m HEAD@{61}: commit: reponse ads new backend features
+[33m99e42ff6[m HEAD@{62}: commit: new features
+[33m51212fcb[m HEAD@{63}: commit: new features
+[33md46a665b[m HEAD@{64}: commit: new routes
+[33m3d299f44[m HEAD@{65}: commit: fixed error
+[33m5291f47b[m HEAD@{66}: commit: added new features inserver
+[33ma36c8cf3[m HEAD@{67}: commit: added new features
+[33m8f3a11c1[m HEAD@{68}: commit: advanced features
+[33m434c2a13[m HEAD@{69}: commit: all full functional
+[33me3568681[m[33m ([m[1;32mfeature/dos-dod-full-functionality[m[33m)[m HEAD@{70}: checkout: moving from feature/dos-dod-full-functionality to main
+[33me3568681[m[33m ([m[1;32mfeature/dos-dod-full-functionality[m[33m)[m HEAD@{71}: checkout: moving from main to feature/dos-dod-full-functionality
+[33me3568681[m[33m ([m[1;32mfeature/dos-dod-full-functionality[m[33m)[m HEAD@{72}: commit: feat: make DOS and DOD full functional with backend logic and database storage
+[33mb31a2899[m HEAD@{73}: commit: fixed errors
+[33ma567212c[m HEAD@{74}: commit: added advanced blogics
+[33m3209b2b0[m HEAD@{75}: commit: new features all full functional
+[33m4ba78c78[m HEAD@{76}: commit: added all full functional
+[33mfe88dd8e[m HEAD@{77}: commit: new features
+[33m6b8fd5de[m HEAD@{78}: commit: new features
+[33m795837cc[m HEAD@{79}: commit: backend added
+[33m0fdced86[m HEAD@{80}: commit: reponse
+[33m5472f3e9[m HEAD@{81}: commit: new featurs
+[33md4eb278d[m HEAD@{82}: commit: dd
+[33mb8fed799[m HEAD@{83}: commit: ddd
+[33m823dac44[m HEAD@{84}: commit: Initial commit - resetting repository
+[33m22a3cc15[m HEAD@{85}: clone: from https://github.com/zamiruyazid-dev/Powerfulschoolmanagementsystem

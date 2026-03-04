@@ -27,7 +27,8 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
     const [searchForm, setSearchForm] = useState({
         student_name: '',
         trade: '',
-        level_id: ''
+        level_id: '',
+        gender: 'all'
     });
     const [linkResult, setLinkResult] = useState<any>(null);
     const [errorType, setErrorType] = useState<'NONE' | 'MULTIPLE' | 'NOT_FOUND'>('NONE');
@@ -44,7 +45,7 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
     const activeTradeLevels = searchForm.trade ? getLevelsForTrade(searchForm.trade) : [];
 
     // Auto-fetch from global sheets as user types
-    const searchGlobalStudents = useCallback(async (query: string, trade?: string, level?: string) => {
+    const searchGlobalStudents = useCallback(async (query: string, trade?: string, level?: string, gender?: string) => {
         if (query.length < 2 && !trade && !level) {
             setGlobalStudents([]);
             setShowResults(false);
@@ -53,15 +54,20 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
 
         setGlobalLoading(true);
         try {
-            const response = await apiService.searchGlobalStudents({
-                search: query,
-                trade_code: trade,
-                level: level,
-                limit: 15
-            });
+            // Use real global-sheets API to fetch matching students across trades/levels
+            const params = new URLSearchParams();
+            if (query) params.set('search', query);
+            if (trade) params.set('trade_code', trade);
+            if (level) params.set('level_number', level.toString());
+            if (gender && gender !== 'all') params.set('gender', gender);
+            params.set('limit', '15');
 
-            if (response.success) {
-                setGlobalStudents(response.students || []);
+            const res = await fetch(`${API_BASE_URL}/global-sheets/students?${params.toString()}`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                setGlobalStudents(data.students || []);
                 setShowResults(true);
             }
         } catch (error) {
@@ -75,7 +81,7 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
     useEffect(() => {
         const timer = setTimeout(() => {
             if (searchMode === 'browse') {
-                searchGlobalStudents(searchForm.student_name, searchForm.trade, searchForm.level_id);
+                searchGlobalStudents(searchForm.student_name, searchForm.trade, searchForm.level_id, searchForm.gender);
             }
         }, 300);
 
@@ -168,22 +174,36 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
     const handleContactAdmin = async () => {
         setLoading(true);
         try {
-            const response = await fetch(`${API_BASE_URL}/parent-linking/contact-admin`, {
+            // Send manual request to parent-links so DOD/staff can handle and link from global sheets
+            const payload: any = {
+                student_name: searchForm.student_name,
+                trade: searchForm.trade || null,
+                level: null,
+                gender: searchForm.gender || null,
+                message: contactForm.message || null
+            };
+
+            // try to derive level number
+            try {
+                const lvl = activeTradeLevels.find(l => l.id === searchForm.level_id);
+                if (lvl) payload.level = lvl.level_number;
+            } catch (e) {}
+
+            const response = await fetch(`${API_BASE_URL}/parent-links/request-manual-link`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
-                body: JSON.stringify({
-                    student_details: searchForm,
-                    message: contactForm.message
-                })
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
             if (data.success) {
-                toast.success('Ubusabe bwanyu bwakiriwe n\'ubuyobozi');
+                toast.success('Icyifuzo cyawe cyoherejwe! Abakozi bazaguhamagara vuba.');
                 setStep(4); // Thank you page
+            } else {
+                toast.error(data.message || 'Ntibyashobotse kohereza icyifuzo');
             }
         } catch (error) {
             toast.error('Gusubiza ntibishobotse');
@@ -320,6 +340,27 @@ export default function ParentLinkingCenter({ onSuccess }: ParentLinkingCenterPr
                                                 </SelectContent>
                                             </Select>
                                         </div>
+
+                                            <div className="space-y-2">
+                                                <Label className="text-sm font-bold flex items-center gap-2">
+                                                    <Users className="w-4 h-4 text-blue-500" />
+                                                    IGITSINA / GENDER
+                                                </Label>
+                                                <Select
+                                                    value={searchForm.gender}
+                                                    onValueChange={v => setSearchForm({ ...searchForm, gender: v })}
+                                                >
+                                                    <SelectTrigger className="h-12 border-2">
+                                                        <SelectValue placeholder="Hitamo igitsina" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="all">All / Bose</SelectItem>
+                                                        <SelectItem value="male">Male</SelectItem>
+                                                        <SelectItem value="female">Female</SelectItem>
+                                                        <SelectItem value="other">Other</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
 
                                         <div className="space-y-2">
                                             <Label className="text-sm font-bold flex items-center gap-2">

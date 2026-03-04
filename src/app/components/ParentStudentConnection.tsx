@@ -18,6 +18,7 @@ export default function ParentStudentConnection() {
   const [studentName, setStudentName] = useState('');
   const [trade, setTrade] = useState('');
   const [level, setLevel] = useState('');
+  const [gender, setGender] = useState('all');
   const [levels, setLevels] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [linkedStudents, setLinkedStudents] = useState<any[]>([]);
@@ -34,7 +35,7 @@ export default function ParentStudentConnection() {
 
   const loadLevelsForTrade = async (tradeCode: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/global-student-sheets/levels/${tradeCode}`, {
+      const response = await fetch(`${API_BASE_URL}/global-sheets/levels/${tradeCode}`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       });
       const data = await response.json();
@@ -81,7 +82,8 @@ export default function ParentStudentConnection() {
           student_first_name: nameParts[0],
           student_last_name: nameParts.slice(1).join(' ') || nameParts[0],
           trade_code: trade,
-          level: level,
+            level: level,
+            gender: gender,
           relationship: 'Parent'
         })
       });
@@ -170,6 +172,21 @@ export default function ParentStudentConnection() {
                         Level {l}
                       </SelectItem>
                     ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">IGITSINA / GENDER</label>
+                <Select value={gender} onValueChange={setGender}>
+                  <SelectTrigger className="h-12 border-2">
+                    <SelectValue placeholder="Hitamo igitsina" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

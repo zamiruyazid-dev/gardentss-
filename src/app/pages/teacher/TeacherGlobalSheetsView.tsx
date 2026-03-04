@@ -74,7 +74,7 @@ const TeacherGlobalSheetsView: React.FC = () => {
         setLoading(true);
         try {
             const token = localStorage.getItem('token');
-            let url = `${API_URL}/global-student-sheets/sheets/teacher?`;
+            let url = `${API_URL}/global-sheets/sheets/teacher?`;
             if (tradeCode) url += `trade_code=${tradeCode}&`;
             if (levelNumber) url += `level_number=${levelNumber}&`;
 

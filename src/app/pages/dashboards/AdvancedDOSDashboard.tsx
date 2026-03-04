@@ -95,7 +95,7 @@ const AdvancedDOSDashboard = () => {
       return;
     }
     try {
-      const response = await fetch(`${API_BASE}/global-student-sheets/students/create`, {
+      const response = await fetch(`${API_BASE}/global-sheets/students/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

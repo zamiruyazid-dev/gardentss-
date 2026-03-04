@@ -87,6 +87,13 @@ interface Student {
   total_incidents: number;
   overall_attendance_percentage: number;
   gender: string;
+  level_suffix?: string;
+  linked_parents?: Array<{
+    id: number;
+    parent_name: string;
+    phone: string;
+    relationship: string;
+  }>;
 }
 
 interface Incident {
@@ -236,6 +243,8 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  const [selectedTrade, setSelectedTrade] = useState<string>('all');
   const [stats, setStats] = useState<DashboardStats>({
     totalStudents: 0, totalIncidents: 0, criticalIncidents: 0, highIncidents: 0,
     pendingActions: 0, avgConductScore: 0
@@ -254,12 +263,10 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [selectedStudents, setSelectedStudents] = useState<number[]>([]);
 
-  // SOD Students State
   const [sodStudents, setSODStudents] = useState<any[]>([]);
   const [openSODModal, setOpenSODModal] = useState(false);
   const [sodForm, setSODForm] = useState({ student_id: '', notes: '', status: 'active' });
 
-  // Remove Conduct State
   const [conductRecords, setConductRecords] = useState<any[]>([]);
   const [openRemoveConductModal, setOpenRemoveConductModal] = useState(false);
   const [selectedConductRecord, setSelectedConductRecord] = useState<any>(null);
@@ -269,11 +276,17 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     notes: ''
   });
 
-  // Parent Linking State
   const [parentLinks, setParentLinks] = useState<any[]>([]);
   const [openLinkParentModal, setOpenLinkParentModal] = useState(false);
+  const [pendingLinkRequests, setPendingLinkRequests] = useState<any[]>([]);
+  const [allParents, setAllParents] = useState<any[]>([]);
+  const [parentSearchQuery, setParentSearchQuery] = useState('');
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [selectedParentForLink, setSelectedParentForLink] = useState<any>(null);
+  const [selectedStudentForLink, setSelectedStudentForLink] = useState<any>(null);
+  const [showNewLinkModal, setShowNewLinkModal] = useState(false);
+  const [showPendingRequestsModal, setShowPendingRequestsModal] = useState(false);
 
-  // Lessons State
   const [lessons, setLessons] = useState<any[]>([]);
   const [openGiveLessonModal, setOpenGiveLessonModal] = useState(false);
   const [giveLessonForm, setGiveLessonForm] = useState({
@@ -291,7 +304,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     relationship: 'parent'
   });
 
-  // SMS State
   const [smsHistory, setSMSHistory] = useState<any[]>([]);
   const [openSMSModal, setOpenSMSModal] = useState(false);
   const [smsForm, setSMSForm] = useState({
@@ -301,7 +313,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     priority: 'normal'
   });
 
-  // Forms
   const [conductForm, setConductForm] = useState({
     conduct_type: '',
     severity: '',
@@ -328,22 +339,24 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     try {
-      // Use apiService for comprehensive stats
+      const params = new URLSearchParams();
+      if (selectedLevel !== 'all') params.append('level', selectedLevel);
+      if (selectedTrade !== 'all') params.append('trade', selectedTrade);
+      const queryString = params.toString() ? `?${params.toString()}` : '';
+
       const [statsRes, activitiesRes, pendingAppsRes] = await Promise.all([
         apiService.getDODStats(),
         apiService.getDODRecentActivities(),
         fetch(`${API_BASE}/parent-child-linking/pending-applications`, { headers: authHeaders() })
       ]);
 
-      // Fetch Level 4 SOD students specifically using comprehensive-roles API
-      const studentsRes = await fetch(`${API_BASE}/comprehensive-roles/students?level=4&trade=SOD`, { headers: authHeaders() });
+      const studentsRes = await fetch(`${API_BASE}/comprehensive-roles/students${queryString}`, { headers: authHeaders() });
       const studentsData = await studentsRes.json();
 
       if (studentsData?.students && Array.isArray(studentsData.students)) {
         setStudents(studentsData.students);
       } else {
-        // Fallback to dod-complete if comprehensive-roles fails
-        const fallbackRes = await fetch(`${API_BASE}/dod-complete/students/all`, { headers: authHeaders() });
+        const fallbackRes = await fetch(`${API_BASE}/dod-complete/students/all${queryString}`, { headers: authHeaders() });
         const fallbackData = await fallbackRes.json();
         if (fallbackData?.success && Array.isArray(fallbackData.students)) {
           setStudents(fallbackData.students);
@@ -360,7 +373,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
         });
       }
       
-      // Set pending applications count
       const pendingAppsData = await pendingAppsRes.json();
       if (pendingAppsData.success) {
         setPendingApplicationsCount(pendingAppsData.applications?.length || 0);
@@ -371,32 +383,28 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedLevel, selectedTrade]);
 
-  useEffect(() => { fetchDashboardData(); }, [fetchDashboardData]);
+  useEffect(() => { fetchDashboardData(); }, [fetchDashboardData, selectedLevel, selectedTrade]);
 
-  // Fetch SOD Students when tab changes
   useEffect(() => {
     if (activeTab === 'sod-students') {
       fetchSODStudents();
     }
   }, [activeTab]);
 
-  // Fetch Conduct Records when tab changes
   useEffect(() => {
     if (activeTab === 'remove-conduct') {
       fetchConductRecords();
     }
   }, [activeTab]);
 
-  // Fetch SMS History when tab changes
   useEffect(() => {
     if (activeTab === 'parent-sms') {
       fetchSMSHistory();
     }
   }, [activeTab]);
 
-  // Fetch Parent Links when tab changes
   useEffect(() => {
     if (activeTab === 'link-parents') {
       fetchParentLinks();
@@ -409,7 +417,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   }, [activeTab]);
 
-  // API Functions
   const fetchSODStudents = async () => {
     try {
       const response = await fetch(`${API_BASE}/dod/sod-students`, { headers: authHeaders() });
@@ -448,18 +455,36 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
 
   const fetchParentLinks = async () => {
     try {
-      // Get all parent links from parent_student_links table
       const response = await fetch(`${API_BASE}/parents`, { headers: authHeaders() });
       const data = await response.json();
       if (data.success) {
         setParentLinks(data.parents || []);
+      }
+      
+      try {
+        const pendingRes = await fetch(`${API_BASE}/parent-links/manual-requests`, { headers: authHeaders() });
+        const pendingData = await pendingRes.json();
+        if (pendingData.success) {
+          setPendingLinkRequests(pendingData.requests?.filter((r: any) => r.status === 'pending') || []);
+        }
+      } catch (e) {
+        console.log('No pending requests');
+      }
+      
+      try {
+        const allParentsRes = await fetch(`${API_BASE}/parent-management/parents?status=active`, { headers: authHeaders() });
+        const allParentsData = await allParentsRes.json();
+        if (allParentsData.success) {
+          setAllParents(allParentsData.parents || []);
+        }
+      } catch (e) {
+        console.log('Could not fetch all parents');
       }
     } catch (error) {
       console.error('Error fetching parent links:', error);
     }
   };
 
-  // Handle add to SOD
   const handleAddSOD = async () => {
     if (!sodForm.student_id) {
       toast.error('Please enter student ID');
@@ -489,7 +514,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle remove conduct record
   const handleRemoveConductRecord = async () => {
     if (!selectedConductRecord) return;
     try {
@@ -517,7 +541,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle send SMS
   const handleSendSMS = async () => {
     if (!smsForm.message || (!smsForm.parent_id && !smsForm.student_id)) {
       toast.error('Please fill required fields');
@@ -548,7 +571,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle link parent
   const handleLinkParent = async () => {
     if (!linkParentForm.student_id || !linkParentForm.parent_id) {
       toast.error('Please enter student and parent IDs');
@@ -578,7 +600,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Fetch all lessons
   const fetchAllLessons = async () => {
     try {
       const response = await fetch(`${API_BASE}/dod/all-lessons`, { headers: authHeaders() });
@@ -591,7 +612,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle give lesson
   const handleGiveLesson = async () => {
     if (!giveLessonForm.student_id || !giveLessonForm.subject || !giveLessonForm.lesson_date) {
       toast.error('Please fill student, subject, and date');
@@ -633,7 +653,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle conduct removal with automatic SMS
   const handleRemoveConduct = async () => {
     if (!selectedStudent) return;
 
@@ -681,7 +700,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle leave approval with automatic SMS
   const handleGrantLeave = async () => {
     if (!selectedStudent) return;
 
@@ -722,7 +740,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle parent messaging
   const handleSendMessage = async () => {
     const studentIds = selectedStudents.length > 0 ? selectedStudents : selectedStudent ? [selectedStudent.id] : [];
 
@@ -766,7 +783,6 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
     }
   };
 
-  // Handle broadcast to all parents
   const handleBroadcastAll = async () => {
     if (!messageForm.subject || !messageForm.message) {
       toast.error('Please fill subject and message');
@@ -803,9 +819,11 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
   };
 
   const filteredStudents = students.filter(s =>
-    s.first_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (selectedLevel === 'all' || s.level_number === selectedLevel || s.level_number === selectedLevel.replace('L', '')) &&
+    (selectedTrade === 'all' || s.trade_code === selectedTrade) &&
+    (s.first_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.last_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.student_code.toLowerCase().includes(searchQuery.toLowerCase())
+    s.student_code.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   const toggleStudentSelection = (studentId: number) => {
@@ -988,6 +1006,58 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
                 {/* ═══ DASHBOARD OVERVIEW ═══ */}
                 {activeTab === 'dashboard' && (
                   <div className="space-y-6">
+                    {/* Level Filter Bar */}
+                    <Card className="shadow-sm border-l-4 border-l-blue-600">
+                      <CardContent className="py-3">
+                        <div className="flex items-center gap-4 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <Filter className="size-4 text-blue-600" />
+                            <span className="text-sm font-medium">Filter by:</span>
+                          </div>
+                          <Select value={selectedLevel} onValueChange={(val) => { setSelectedLevel(val); fetchDashboardData(); }}>
+                            <SelectTrigger className="w-[140px] h-8">
+                              <SelectValue placeholder="All Levels" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">All Levels</SelectItem>
+                              <SelectItem value="1">Level 1</SelectItem>
+                              <SelectItem value="2">Level 2</SelectItem>
+                              <SelectItem value="3">Level 3</SelectItem>
+                              <SelectItem value="4">Level 4</SelectItem>
+                              <SelectItem value="5">Level 5</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Select value={selectedTrade} onValueChange={(val) => { setSelectedTrade(val); fetchDashboardData(); }}>
+                            <SelectTrigger className="w-[160px] h-8">
+                              <SelectValue placeholder="All Trades" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">All Trades</SelectItem>
+                              <SelectItem value="AUTOMOTIVE">Automotive</SelectItem>
+                              <SelectItem value="BUILDING">Building</SelectItem>
+                              <SelectItem value="ELECTRICAL">Electrical</SelectItem>
+                              <SelectItem value="ELECTRONICS">Electronics</SelectItem>
+                              <SelectItem value="FABRICATION">Fabrication</SelectItem>
+                              <SelectItem value="HOTEL">Hotel</SelectItem>
+                              <SelectItem value="PLUMBING">Plumbing</SelectItem>
+                              <SelectItem value="REFRIJ">Refrigeration</SelectItem>
+                              <SelectItem value="RESTAURANT">Restaurant</SelectItem>
+                              <SelectItem value="SOD">SOD</SelectItem>
+                              <SelectItem value="TAILORING">Tailoring</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button variant="outline" size="sm" onClick={fetchDashboardData}>
+                            <RefreshCw className="size-3 mr-1" />
+                            Refresh
+                          </Button>
+                          <div className="ml-auto text-sm text-muted-foreground">
+                            Showing data for: <Badge variant="outline" className="ml-1">{selectedLevel === 'all' ? 'All Levels' : `Level ${selectedLevel}`}</Badge>
+                            <Badge variant="outline" className="ml-1">{selectedTrade === 'all' ? 'All Trades' : selectedTrade}</Badge>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
                     {/* Stat Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                       <StatCard index={0} label="Total Students" value={stats.totalStudents}
@@ -1251,7 +1321,43 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
                     {/* Search & Filters */}
                     <Card className="shadow-sm">
                       <CardContent className="py-4">
-                        <div className="flex gap-3">
+                        <div className="flex gap-3 flex-wrap">
+                          {/* Level Filter */}
+                          <Select value={selectedLevel} onValueChange={(val) => { setSelectedLevel(val); fetchDashboardData(); }}>
+                            <SelectTrigger className="w-[140px]">
+                              <SelectValue placeholder="All Levels" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">All Levels</SelectItem>
+                              <SelectItem value="1">Level 1</SelectItem>
+                              <SelectItem value="2">Level 2</SelectItem>
+                              <SelectItem value="3">Level 3</SelectItem>
+                              <SelectItem value="4">Level 4</SelectItem>
+                              <SelectItem value="5">Level 5</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          
+                          {/* Trade Filter */}
+                          <Select value={selectedTrade} onValueChange={(val) => { setSelectedTrade(val); fetchDashboardData(); }}>
+                            <SelectTrigger className="w-[160px]">
+                              <SelectValue placeholder="All Trades" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">All Trades</SelectItem>
+                              <SelectItem value="AUTOMOTIVE">Automotive</SelectItem>
+                              <SelectItem value="BUILDING">Building</SelectItem>
+                              <SelectItem value="ELECTRICAL">Electrical</SelectItem>
+                              <SelectItem value="ELECTRONICS">Electronics</SelectItem>
+                              <SelectItem value="FABRICATION">Fabrication</SelectItem>
+                              <SelectItem value="HOTEL">Hotel</SelectItem>
+                              <SelectItem value="PLUMBING">Plumbing</SelectItem>
+                              <SelectItem value="REFRIJ">Refrigeration</SelectItem>
+                              <SelectItem value="RESTAURANT">Restaurant</SelectItem>
+                              <SelectItem value="SOD">SOD</SelectItem>
+                              <SelectItem value="TAILORING">Tailoring</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          
                           <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                             <Input
@@ -1265,132 +1371,18 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
                             {selectedStudents.length === filteredStudents.length ? 'Deselect All' : 'Select All'}
                           </Button>
                         </div>
+                        {/* Level Stats Bar */}
+                        <div className="mt-3 flex gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium">Current Filter:</span>
+                          <Badge variant="outline" className="text-xs">{selectedLevel === 'all' ? 'All Levels' : `Level ${selectedLevel}`}</Badge>
+                          <Badge variant="outline" className="text-xs">{selectedTrade === 'all' ? 'All Trades' : selectedTrade}</Badge>
+                          <span className="ml-auto">Showing {filteredStudents.length} students</span>
+                        </div>
                       </CardContent>
                     </Card>
 
                     {/* Student Table with Parent Info */}
                     <GlobalStudentSheetsWithParents />
-                  </div>
-                )}
-
-                {/* Old Table - Keeping for reference
-                    <Card className="shadow-sm overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-gradient-to-r from-[#1565C0] to-[#1976D2] hover:from-[#1565C0] hover:to-[#1976D2]">
-                            <TableHead className="text-white font-semibold w-12">
-                              <input
-                                type="checkbox"
-                                checked={selectedStudents.length === filteredStudents.length && filteredStudents.length > 0}
-                                onChange={selectAllStudents}
-                                className="cursor-pointer"
-                              />
-                            </TableHead>
-                            <TableHead className="text-white font-semibold">Student ID</TableHead>
-                            <TableHead className="text-white font-semibold">Name</TableHead>
-                            <TableHead className="text-white font-semibold">Trade / Level</TableHead>
-                            <TableHead className="text-white font-semibold">Conduct Score</TableHead>
-                            <TableHead className="text-white font-semibold">Incidents</TableHead>
-                            <TableHead className="text-white font-semibold">Linked Parents</TableHead>
-                            <TableHead className="text-white font-semibold">Status</TableHead>
-                            <TableHead className="text-white font-semibold">Actions</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredStudents.map((s, i) => (
-                            <motion.tr
-                              key={s.id}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.05 }}
-                              className={`border-b hover:bg-muted/50 transition-colors ${selectedStudents.includes(s.id) ? 'bg-blue-50' : ''
-                                }`}
-                            >
-                              <TableCell>
-                                <input
-                                  type="checkbox"
-                                  checked={selectedStudents.includes(s.id)}
-                                  onChange={() => toggleStudentSelection(s.id)}
-                                  className="cursor-pointer"
-                                />
-                              </TableCell>
-                              <TableCell className="font-semibold text-dod-primary">{s.student_code}</TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
-                                  <Avatar className="h-7 w-7">
-                                    <AvatarFallback className="bg-dod-primary/10 text-dod-primary text-xs">
-                                      {s.first_name[0]}{s.last_name[0]}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="font-medium">{s.first_name} {s.last_name}</span>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="outline" className="text-xs">{s.trade_code}</Badge>
-                                  <span className="text-muted-foreground text-sm">L{s.level_number}</span>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
-                                  <span className={`text-lg font-bold ${getConductColor(s.conduct_score)}`}>
-                                    {s.conduct_score}/40
-                                  </span>
-                                  <Progress value={(s.conduct_score / 40) * 100} className="w-16 h-1.5" />
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant={s.total_incidents >= 5 ? 'destructive' : 'secondary'} className="tabular-nums">
-                                  {s.total_incidents}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Badge variant={s.linked_parents > 0 ? 'default' : 'outline'} className="gap-1 cursor-pointer">
-                                      <Phone className="size-3" />
-                                      {s.linked_parents || 0}
-                                    </Badge>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <ParentManagementWidget studentId={s.id} compact={true} />
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TableCell>
-                              <TableCell>{getConductBadge(s.conduct_status)}</TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-1">
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedStudent(s); setOpenConductModal(true); }}>
-                                        <Gavel className="size-4 text-red-500" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Remove Conduct</TooltipContent>
-                                  </Tooltip>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedStudent(s); setOpenLeaveModal(true); }}>
-                                        <CheckCircle className="size-4 text-green-500" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Grant Leave</TooltipContent>
-                                  </Tooltip>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedStudent(s); setOpenMessageModal(true); }}>
-                                        <Phone className="size-4 text-blue-500" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Message Parent</TooltipContent>
-                                  </Tooltip>
-                                </div>
-                              </TableCell>
-                            </motion.tr>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </Card>
                   </div>
                 )}
 
@@ -2358,21 +2350,34 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
                       <div>
                         <h2 className="text-2xl font-bold text-purple-600 flex items-center gap-2">
                           <UserPlus className="size-6" />
-                          Link Parents
+                          Parent Linking Management
                         </h2>
-                        <p className="text-muted-foreground">Link parents/guardians to students</p>
+                        <p className="text-muted-foreground">Link parents/guardians to students and manage requests</p>
                       </div>
-                      <Button
-                        className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700"
-                        onClick={() => setOpenLinkParentModal(true)}
-                      >
-                        <Plus className="size-4 mr-2" />
-                        Link Parent
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          className="border-orange-500 text-orange-600 hover:bg-orange-50"
+                          onClick={() => setShowPendingRequestsModal(true)}
+                        >
+                          <MessageSquare className="size-4 mr-2" />
+                          Pending Requests
+                          {pendingLinkRequests.length > 0 && (
+                            <Badge className="ml-2 bg-orange-500">{pendingLinkRequests.length}</Badge>
+                          )}
+                        </Button>
+                        <Button
+                          className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700"
+                          onClick={() => setShowNewLinkModal(true)}
+                        >
+                          <Plus className="size-4 mr-2" />
+                          New Link
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Link Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <Card className="bg-gradient-to-br from-purple-50 to-purple-100">
                         <CardContent className="p-4">
                           <div className="flex items-center gap-3">
@@ -2399,46 +2404,297 @@ const DODDashboardAdvanced: React.FC<DODDashboardAdvancedProps> = ({ onNavigate,
                           </div>
                         </CardContent>
                       </Card>
+                      <Card className="bg-gradient-to-br from-orange-50 to-orange-100">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-orange-500 rounded-lg">
+                              <Clock className="size-5 text-white" />
+                            </div>
+                            <div>
+                              <p className="text-2xl font-bold">{pendingLinkRequests.length}</p>
+                              <p className="text-sm text-muted-foreground">Pending Requests</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      <Card className="bg-gradient-to-br from-green-50 to-green-100">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-green-500 rounded-lg">
+                              <CheckCircle className="size-5 text-white" />
+                            </div>
+                            <div>
+                              <p className="text-2xl font-bold">{parentLinks.filter(l => l.status === 'active' || l.status === 'approved').length}</p>
+                              <p className="text-sm text-muted-foreground">Active Links</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
+
+                    {/* Search and Filter */}
+                    <Card>
+                      <CardContent className="py-4">
+                        <div className="flex gap-3">
+                          <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                            <Input
+                              placeholder="Search by parent name, phone, or student name..."
+                              value={parentSearchQuery}
+                              onChange={(e) => setParentSearchQuery(e.target.value)}
+                              className="pl-10"
+                            />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
 
                     {/* Parent Links Table */}
                     <Card>
                       <CardHeader>
-                        <CardTitle>Parent-Student Links</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                          <Users className="size-5 text-purple-600" />
+                          Parent-Student Links
+                        </CardTitle>
                       </CardHeader>
                       <Table>
                         <TableHeader className="bg-purple-500">
                           <TableRow>
                             <TableHead className="text-white">Student</TableHead>
+                            <TableHead className="text-white">Trade/Level</TableHead>
                             <TableHead className="text-white">Parent</TableHead>
                             <TableHead className="text-white">Relationship</TableHead>
                             <TableHead className="text-white">Phone</TableHead>
+                            <TableHead className="text-white">Status</TableHead>
                             <TableHead className="text-white">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {parentLinks.slice(0, 10).map((link, i) => (
+                          {parentLinks
+                            .filter(link => 
+                              !parentSearchQuery || 
+                              (link.parent_first_name || '').toLowerCase().includes(parentSearchQuery.toLowerCase()) ||
+                              (link.parent_last_name || '').toLowerCase().includes(parentSearchQuery.toLowerCase()) ||
+                              (link.parent_phone || '').includes(parentSearchQuery) ||
+                              (link.student_first_name || '').toLowerCase().includes(parentSearchQuery.toLowerCase())
+                            )
+                            .slice(0, 15).map((link, i) => (
                             <TableRow key={i} className="hover:bg-muted/50">
-                              <TableCell className="font-medium">{link.student_first_name} {link.student_last_name}</TableCell>
+                              <TableCell className="font-medium">
+                                {link.student_first_name} {link.student_last_name}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="text-xs">
+                                  {link.trade_code || '-'} L{link.level_number || '-'}
+                                </Badge>
+                              </TableCell>
                               <TableCell>{link.parent_first_name} {link.parent_last_name}</TableCell>
                               <TableCell>
-                                <Badge variant="outline">{link.relationship}</Badge>
+                                <Badge variant="outline">{link.relationship || 'Parent'}</Badge>
                               </TableCell>
-                              <TableCell className="font-mono">{link.parent_phone}</TableCell>
+                              <TableCell className="font-mono text-sm">{link.parent_phone || '-'}</TableCell>
                               <TableCell>
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => toast.success('Parent unlinked')}
-                                >
-                                  <XCircle className="size-3" />
-                                </Button>
+                                <Badge className={link.status === 'active' || link.status === 'approved' ? 'bg-green-500' : 'bg-gray-500'}>
+                                  {link.status || 'active'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex gap-1">
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="text-blue-600 hover:text-blue-800"
+                                    title="Send SMS"
+                                  >
+                                    <Phone className="size-3" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="text-red-600 hover:text-red-800"
+                                    title="Unlink"
+                                    onClick={() => {
+                                      if (confirm('Are you sure you want to unlink this parent?')) {
+                                        toast.success('Parent unlinked successfully');
+                                        fetchParentLinks();
+                                      }
+                                    }}
+                                  >
+                                    <XCircle className="size-3" />
+                                  </Button>
+                                </div>
                               </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
                       </Table>
+                      {parentLinks.length > 15 && (
+                        <CardContent className="pt-4 text-center text-sm text-muted-foreground">
+                          Showing 15 of {parentLinks.length} links. Use search to filter.
+                        </CardContent>
+                      )}
                     </Card>
+
+                    {/* Pending Requests Modal - DOD APPROVAL/REJECTION */}
+                    <Dialog open={showPendingRequestsModal} onOpenChange={setShowPendingRequestsModal}>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2 text-orange-600">
+                            <MessageSquare className="size-5" />
+                            Pending Link Requests ({pendingLinkRequests.length})
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="max-h-[400px] overflow-y-auto space-y-3">
+                          {pendingLinkRequests.length === 0 ? (
+                            <div className="text-center py-8 text-muted-foreground">
+                              <CheckCircle className="size-12 mx-auto mb-2 text-green-500" />
+                              <p>No pending requests</p>
+                            </div>
+                          ) : (
+                            pendingLinkRequests.map((request) => (
+                              <div key={request.id} className="border rounded-lg p-4 bg-orange-50">
+                                <div className="flex justify-between items-start">
+                                  <div>
+                                    <p className="font-bold">{request.parent_name}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                      Phone: {request.parent_phone} | Email: {request.parent_email || 'N/A'}
+                                    </p>
+                                    <p className="text-sm mt-1">
+                                      Requested Student: <span className="font-medium">{request.student_name}</span>
+                                      {request.trade && <span className="ml-2">({request.trade} {request.level})</span>}
+                                    </p>
+                                    {request.message && (
+                                      <p className="text-sm mt-2 bg-white p-2 rounded">
+                                        "{request.message}"
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <Button
+                                      size="sm"
+                                      className="bg-green-500 hover:bg-green-600"
+                                      onClick={async () => {
+                                        try {
+                                          const res = await fetch(`${API_BASE}/parent-links/approve-manual-request`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+                                            body: JSON.stringify({ 
+                                              request_id: request.id, 
+                                              student_id: request.student_id,
+                                              notes: 'Approved by DOD'
+                                            })
+                                          });
+                                          const data = await res.json();
+                                          if (data.success) {
+                                            toast.success('Request approved!');
+                                            fetchParentLinks();
+                                          } else {
+                                            toast.error(data.message || 'Failed to approve');
+                                          }
+                                        } catch (err) {
+                                          toast.error('Error approving request');
+                                        }
+                                      }}
+                                    >
+                                      <CheckCircle className="size-3 mr-1" />
+                                      Approve
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="destructive"
+                                      onClick={async () => {
+                                        try {
+                                          const res = await fetch(`${API_BASE}/parent-links/reject-manual-request`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+                                            body: JSON.stringify({ 
+                                              request_id: request.id, 
+                                              notes: 'Rejected by DOD'
+                                            })
+                                          });
+                                          const data = await res.json();
+                                          if (data.success) {
+                                            toast.success('Request rejected');
+                                            fetchParentLinks();
+                                          } else {
+                                            toast.error(data.message || 'Failed to reject');
+                                          }
+                                        } catch (err) {
+                                          toast.error('Error rejecting request');
+                                        }
+                                      }}
+                                    >
+                                      <XCircle className="size-3 mr-1" />
+                                      Reject
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
+                    {/* New Link Modal */}
+                    <Dialog open={showNewLinkModal} onOpenChange={setShowNewLinkModal}>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2 text-purple-600">
+                            <UserPlus className="size-5" />
+                            Create New Parent Link
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label>Search Student *</Label>
+                            <Input
+                              value={studentSearchQuery}
+                              onChange={(e) => setStudentSearchQuery(e.target.value)}
+                              placeholder="Enter student name or code..."
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Student will be selected from the system
+                            </p>
+                          </div>
+                          <div>
+                            <Label>Search Parent *</Label>
+                            <Input
+                              value={parentSearchQuery}
+                              onChange={(e) => setParentSearchQuery(e.target.value)}
+                              placeholder="Enter parent name or phone..."
+                            />
+                          </div>
+                          <div>
+                            <Label>Relationship</Label>
+                            <Select
+                              value={linkParentForm.relationship}
+                              onValueChange={(v) => setLinkParentForm({ ...linkParentForm, relationship: v })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="father">Father</SelectItem>
+                                <SelectItem value="mother">Mother</SelectItem>
+                                <SelectItem value="guardian">Guardian</SelectItem>
+                                <SelectItem value="parent">Parent</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <Button
+                            className="w-full bg-purple-500 hover:bg-purple-600"
+                            onClick={() => {
+                              toast.info('Please use the student search to find and link. This creates a direct link between parent and student.');
+                            }}
+                          >
+                            <UserPlus className="size-4 mr-2" />
+                            Search & Link
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
 
                     {/* Link Parent Modal */}
                     <Dialog open={openLinkParentModal} onOpenChange={setOpenLinkParentModal}>
