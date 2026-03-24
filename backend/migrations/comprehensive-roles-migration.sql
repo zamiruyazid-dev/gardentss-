@@ -321,7 +321,7 @@ CREATE TABLE IF NOT EXISTS student_cases (
     status ENUM('open', 'in_progress', 'resolved', 'closed') DEFAULT 'open',
     resolution_notes TEXT,
     opened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    closed_at TIMESTAMP,
+    closed_at TIMESTAMP NULL,
     FOREIGN KEY (advisor_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (student_id) REFERENCES global_student_sheets(student_id) ON DELETE CASCADE,
     INDEX idx_case_status (status),
@@ -627,7 +627,7 @@ VALUES ('admin', 'admin@gardentvet.rw', '+250788000000', 'admin123', 'System', '
 
 -- Insert default staff roles
 INSERT IGNORE INTO staff (user_id, employee_id, department, position, hire_date, salary, status)
-SELECT id, CONCAT('EMP-', LPAD(id, 4, '0)), 'Administration', 'Administrator', CURDATE(), 500000, 'active'
+SELECT id, CONCAT('EMP-', LPAD(id, 4, '0')), 'Administration', 'Administrator', CURDATE(), 500000, 'active'
 FROM users WHERE role = 'admin' AND employee_id IS NULL;
 
 -- Insert sample trades
